@@ -106,6 +106,8 @@ let
       entries =
         if file.resolvedSource == null then
           [ (mkEntry targetRoot (mkVariantSources file.keepOutOfStore name file)) ]
+        else if file.recursive && lib.isDerivation file.resolvedSource then
+          throw "files.\"${name}\".recursive cannot be used with a derivation source (or text)."
         else if file.recursive then
           (if file.keepOutOfStore then mkRecursiveUntrackedEntries else mkRecursiveStoreEntries) (
             listFilesRecursive "" file.resolvedSource

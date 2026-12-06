@@ -23,8 +23,6 @@
         types
         ;
 
-      isDirectory = source: !isDerivation source && builtins.readFileType source == "directory";
-
       resolveSource =
         label: config:
         if config.source == null && config.text == null then
@@ -36,7 +34,7 @@
             name = "heim-${lib.strings.sanitizeDerivationName name}";
             inherit (config) text;
           }
-        else if !builtins.pathExists config.source then
+        else if !isDerivation config.source && !builtins.pathExists config.source then
           throw "files.\"${name}\"${label}.source does not exist: ${toString config.source}"
         else
           config.source;
@@ -180,18 +178,10 @@
           apply =
             x: throwIfNot (hasPrefix "/" x) "Relative path '${x}' cannot be used for files.<path>.relativeTo" x;
         };
-
-        isDirectory = mkOption {
-          readOnly = true;
-          internal = true;
-          type = types.bool;
-          description = "True if the resolved source of this entry is a directory.";
-        };
       };
 
       config = {
         resolvedSource = resolveRootSource config;
-        isDirectory = if config.resolvedSource != null then isDirectory config.resolvedSource else false;
       };
     };
 }
