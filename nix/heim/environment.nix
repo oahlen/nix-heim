@@ -41,6 +41,8 @@ let
   nixCommand = "${getExe nix} --extra-experimental-features \"nix-command\"";
 
   switch = writeShellScriptBin "heim-switch" ''
+    set -e
+
     TARGET=''${XDG_STATE_HOME:-$HOME/.local/state}
     mkdir -p "$TARGET/nix/profiles"
 
